@@ -152,6 +152,7 @@ npm run analyze -- --in official_results/benchmark-2026-11-20T17-19-35-469Z.json
 | context_dev                        | `CONTEXT_DEV_API_KEY`                                     |
 | browserbase                        | `BROWSERBASE_API_KEY`                                     |
 | string                             | `STRING_API_KEY`                                          |
+| kernel                             | `KERNEL_API_KEY` (or `KERNEL_FEDERATION_RULE_ID` in GitHub Actions) |
 
 ## Programmatic use
 
@@ -190,6 +191,7 @@ runs before their addition can be accepted.
 
 ## Notes
 
+- The `kernel` adapter is this fork's addition (upstream has no Kernel provider). Each attempt opens a fresh stealth headful browser session on Kernel's default stealth proxy, navigates once, and returns the rendered main-frame HTML with the navigation's status code. Its latency covers the full one-shot fetch through the API: session create, navigate, content read, session delete. It authenticates with `KERNEL_API_KEY`, or inside GitHub Actions with workload identity federation under `KERNEL_FEDERATION_RULE_ID` (short-lived tokens, refreshed before they expire).
 - Apify sends every target to the [Web Fetch](https://apify.com/apify/web-fetch) Actor's Standby endpoint
   with `formats: ["raw"]` and `unwrap: true`, so the body is the original HTML and the status code is the
   target's own. The Actor exposes no stealth setting: all fetches go through Apify Proxy's Unblocker group,
